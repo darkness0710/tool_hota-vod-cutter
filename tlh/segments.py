@@ -67,11 +67,13 @@ def within(segments, start, end):
     return out
 
 
-def build(t, widget, mine, theirs, dead_t, map_t, dur, battles=()):
+def build(t, widget, mine, theirs, dead_t, map_t, dur, battles=(), keep=()):
     """Return (segments, stats): the stretches to keep, and what was removed.
 
     `battles` are hero-vs-hero fights as (start, end) seconds, from
     timeline.pvp_battles(). Nothing inside one is cut as the opponent's turn.
+    `keep` are stretches kept whatever else is true of them -- each game's
+    ending, from timeline.endings().
     """
     cut_opponent = widget & theirs & ~mine
     # A competitive-timer game keeps the clocks running in combat, one side per
@@ -99,6 +101,14 @@ def build(t, widget, mine, theirs, dead_t, map_t, dur, battles=()):
     waiting &= widget & ~mine & ~theirs
 
     cut = cut_opponent | dead | waiting
+    ending = np.zeros(len(t), bool)
+    for a, b in keep:
+        ending |= (t >= a) & (t <= b)
+    # Never a dead screen, though: a game that drops to the lobby and comes
+    # back for its last few seconds -- a reconnect, measured on [ZDzMnR3AlAg]
+    # at 4:35 -- would otherwise keep the lobby that sits inside its ending.
+    rescued = cut & ending & ~dead
+    cut &= ~rescued
 
     # Bridge cut stretches too short to be worth a transition, then drop kept
     # fragments too short to be worth showing.
@@ -135,5 +145,6 @@ def build(t, widget, mine, theirs, dead_t, map_t, dur, battles=()):
         "lobby/menu/reconnect": dead.sum() / C.SR,
         "waiting on opp combat": waiting.sum() / C.SR,
         "kept: opp moves in PvP": spared.sum() / C.SR,
+        "kept: game endings": rescued.sum() / C.SR,
     }
     return segments, stats

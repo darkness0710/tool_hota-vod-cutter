@@ -21,6 +21,11 @@ import numpy as np
 from . import config as C
 
 ORDER = "0123456789"
+# Bumped whenever a change here alters what a sample reads. It is part of the
+# signal cache's fingerprint (tlh/process.py), because the cache stores the
+# digits as read: without it a VOD analysed before the fix would keep its old,
+# wrong day counter for ever.
+READER = 2
 
 
 def binarise(strip_gray):
@@ -28,8 +33,12 @@ def binarise(strip_gray):
     return b
 
 
-def glyph_blobs(binary_strip):
-    """Digit blobs per field, left to right, as {field: [image, ...]}."""
+def glyph_blobs(binary_strip, drop_edge=False):
+    """Digit blobs per field, left to right, as {field: [image, ...]}.
+
+    `drop_edge` discards a blob cut off by the window's right edge; see
+    read_strip() for why that is a retry and not the default.
+    """
     y0, y1 = C.DIGIT_Y
     lo, hi = C.GLYPH_H
     out = {}
@@ -49,6 +58,8 @@ def glyph_blobs(binary_strip):
         keep = []
         for a, b in spans:
             if b - a < C.GLYPH_W_MIN:
+                continue
+            if drop_edge and b == len(cols):
                 continue
             blob = win[:, a:b]
             rows = np.where((blob > 0).sum(axis=1) > 0)[0]
@@ -117,10 +128,34 @@ def read_field(blobs, atlas):
     return int(digits) if digits else None
 
 
+FIELDS = ("month", "week", "day")
+
+
 def read_strip(strip_gray, atlas):
-    """(month, week, day) from one counter strip; any field may be None."""
-    blobs = glyph_blobs(binarise(strip_gray))
-    return tuple(read_field(blobs.get(f), atlas) for f in ("month", "week", "day"))
+    """(month, week, day) from one counter strip; any field may be None.
+
+    A field that does not read is tried once more with any blob cut off by
+    its window's right edge dropped. Measured on [ZDzMnR3AlAg], whose panel
+    sat 4 px LEFT of the measured windows from its second game on: the "W" of
+    "Week" poked 4 px into the month window and the "D" of "Day" 3 px into the
+    week window, each as tall as a digit and taken for the number, so both
+    fields failed in nearly every sample. With only the day left the game
+    timeline stalled for up to an hour at a time, games ended early and split
+    in the wrong places.
+
+    A retry and not the rule, because the opposite shift exists too: on
+    [LCPHoRAiE18] the panel sits ten pixels RIGHT, where the week digit itself
+    can reach the edge of its window. Reading as before first leaves every
+    field that already read exactly as it was.
+    """
+    binary = binarise(strip_gray)
+    blobs = glyph_blobs(binary)
+    out = [read_field(blobs.get(f), atlas) for f in FIELDS]
+    if None in out:
+        trimmed = glyph_blobs(binary, drop_edge=True)
+        out = [v if v is not None else read_field(trimmed.get(f), atlas)
+               for v, f in zip(out, FIELDS)]
+    return tuple(out)
 
 
 def plausible(prev, cur):

@@ -14,7 +14,7 @@ from pathlib import Path
 # The one place the version number is written. The page shows it in two
 # places -- a badge in the header and the top row of the Version tab -- and
 # two literals would eventually disagree, with nothing to catch it.
-VERSION = "4.4"
+VERSION = "4.5"
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
@@ -295,6 +295,13 @@ MIN_GAP = 10.0      # minimum gap AFTER padding. MIN_CUT is applied before the
 # corner by OBS. These cuts get republished, so it is painted over with the
 # channel logo. See tlh/qrcover.py for why it is found once rather than tracked
 # per frame.
+# The end of a game is kept whatever the cut rule says about it. Measured on
+# [ZDzMnR3AlAg] game 1: the opponent walked up and attacked on their own turn,
+# a four-second fight ended it, and "YOU WIN, Rating +7" sat over the map for
+# four seconds before the lobby -- all of it read as the opponent's turn, so
+# the video stopped on Tieulinh's last move with no result at all.
+END_LEAD = 30.0     # seconds before the counter's last reading: the deciding fight
+END_HOLD = 10.0     # seconds after it, for the result dialog; the lobby stops it
 QR_COVER = ROOT / "assets" / "qr-cover.png"   # painted over the code
 QR_PREFIX = "[remove-qr] "
                     # what a scrubbed copy is called. A PREFIX, so the

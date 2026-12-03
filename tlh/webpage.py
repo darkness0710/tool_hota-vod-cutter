@@ -857,7 +857,20 @@ _HTML = r"""<!doctype html>
     <dl class="rel">
       <dt class="now"><b>__VERSION__</b> <span class="tag"
         data-t="ver.current">hiện tại</span></dt>
-      <dd class="now" data-th="ver.4.4.d"><ul>
+      <dd class="now" data-th="ver.4.5.d"><ul>
+        <li>Sửa lỗi <b>đọc sai ô ngày khi khung chữ bị lệch</b>. Trên một
+          stream, từ ván thứ 2 cả dòng &ldquo;Month/Week/Day&rdquo; lệch trái
+          vài pixel, nên tháng và tuần gần như không đọc được: ván bị chẻ
+          đôi, bị gộp, video <b>dừng giữa trận</b>.</li>
+        <li>Mới: <b>luôn giữ đoạn kết ván</b> &mdash; trận chốt và bảng
+          <b>YOU WIN + điểm</b> không còn bị cắt mất.</li>
+        <li>Rớt mạng / reconnect giữa ván: màn lobby bị cắt, ván vẫn liền
+          một video.</li>
+        <li>Stream đã chạy trước bản này sẽ <b>phân tích lại từ đầu</b>
+          một lần.</li>
+      </ul></dd>
+      <dt><b>4.4</b></dt>
+      <dd data-th="ver.4.4.d"><ul>
         <li>Sửa lỗi <b>combat bị cắt vụn ở trận competitive timer</b>. Ở chế
           độ này đồng hồ vẫn chạy trong combat, nên mỗi lần quân đối thủ đi,
           tool tưởng là lượt đối thủ trên bản đồ và cắt đi &mdash; trận đánh

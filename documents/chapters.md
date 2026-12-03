@@ -35,6 +35,20 @@ reads some fields and agrees with the full reading right before it is
 therefore taken as that same day. Without this a game ended at its last fully
 read sample, and one video stopped mid-fight half a minute before "YOU WIN".
 
+The digit windows are fixed, and the panel does not always sit where they
+were measured. On one stream it moved **4 px left** from the second game on:
+the "W" of "Week" poked into the month window and the "D" of "Day" into the
+week window, each as tall as a digit and taken for the number, so month and
+week failed in nearly every sample. With only the day to go on, the timeline
+stalled for up to an hour, games split in the wrong places (one per-game video
+began at Month 1, Week 4, Day 1) and others ended mid-fight. A field that does
+not read is now tried again with any blob cut off by its window's right edge
+dropped. Only as a retry: another stream sits 10 px *right*, where the week
+digit itself can touch that edge, and a field that already reads is left
+exactly as it was. `daycount.READER` is bumped with any change like this; it
+is part of the signal cache's fingerprint, so a VOD analysed before is read
+again rather than keeping its wrong days.
+
 ## Games
 
 Split where the day counter goes backwards. That is what a restart looks like —

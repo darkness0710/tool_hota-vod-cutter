@@ -103,6 +103,17 @@ building this, each of which breaks that rule:
     covered: there it is Tieulinh's own clock that runs, which is kept anyway.
     The log line `kept: opp moves in PvP` says how much this spared.
 
+13. **A game's ending is kept whatever the clocks say.** The deciding fight
+    and the "YOU WIN" / rating dialog often fall in the opponent's turn: on
+    one stream the opponent's last map move, a four-second final fight and
+    the result dialog were all cut, and the video ended on the board with
+    nothing decided. Each game now keeps its last `END_LEAD` (30 s) before the
+    final day-counter reading and up to `END_HOLD` (10 s) after it, stopping
+    at the first lobby screen or the next game. A dead screen inside that
+    stretch is still cut -- a reconnect that drops to the lobby and comes back
+    for a few seconds does not drag the lobby into the video. The log line
+    `kept: game endings` says how much this spared.
+
 ## Transitions
 
 Every join is fade out 0.3 s, hold black 0.4 s, fade in 0.3 s, on **video and

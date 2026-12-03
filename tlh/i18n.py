@@ -238,6 +238,12 @@ VI = {
     "tab.ver": "Phiên bản",
     "h2.ver": "Phiên bản",
     "ver.current": "hiện tại",
+    "ver.4.5.d": "<ul>"
+                 "<li>Sửa lỗi <b>đọc sai ô ngày khi khung chữ bị lệch</b>. Trên một stream, từ ván thứ 2 cả dòng “Month/Week/Day” lệch trái vài pixel, chữ “W” và “D” lấn vào chỗ đọc số nên tháng và tuần gần như không đọc được. Hậu quả: ván bị chẻ đôi (có video bắt đầu từ ngày 1-4-1), ván bị gộp, video <b>dừng giữa trận</b>. Chạy lại stream đó: 9 ván đều liền mạch từ 1-1-1 tới hết.</li>"
+                 "<li>Mới: <b>luôn giữ đoạn kết ván</b> — 30 giây cuối và tới 10 giây sau đó, dừng ngay khi về lobby. Trận chốt và bảng <b>YOU WIN + điểm</b> không còn bị cắt mất dù rơi vào lượt đối thủ.</li>"
+                 "<li>Rớt mạng / reconnect giữa ván: màn lobby bị cắt, ván vẫn liền một video.</li>"
+                 "<li>Stream đã chạy trước bản này sẽ <b>phân tích lại từ đầu</b> một lần (cache cũ còn số ngày đọc sai).</li>"
+                 "</ul>",
     "ver.4.4.d": "<ul>"
                  "<li>Sửa lỗi <b>combat bị cắt vụn ở trận competitive timer</b>. Ở chế độ này đồng hồ vẫn chạy trong combat, nên mỗi lần quân đối thủ đi, tool tưởng là lượt đối thủ trên bản đồ và cắt đi — trận đánh thành chuỗi mẩu ngắn, chuyển cảnh liên tục. Giờ <b>không cắt gì bên trong trận hero đánh hero</b>. Lượt đối thủ trên bản đồ vẫn cắt như cũ.</li>"
                  "<li>Sửa lỗi <b>video tách theo game bắt đầu giữa ván, mất hết đoạn trước</b>. Chỉ cần đọc nhầm vài giây ô ngày ra “Day 1 Week 1” là ván bị chẻ đôi, nửa đầu ngắn hơn 30 phút nên bị bỏ. Giờ ván mới phải đọc ra đúng <b>Day 1 Week 1 Month 1</b> và giữ ít nhất 10 giây (hoặc ngay sau đó là Day 2).</li>"
@@ -657,6 +663,12 @@ EN = {
     "tab.ver": "Version",
     "h2.ver": "Version",
     "ver.current": "current",
+    "ver.4.5.d": "<ul>"
+                 "<li>Fixed <b>the day counter misread when its text sits off position</b>. On one stream the whole “Month/Week/Day” line moved a few pixels left from the second game on; the “W” and “D” poked into where the digits are read, and month and week almost never read. Games were split (one video started at day 1-4-1), merged, and videos <b>stopped mid-fight</b>. Re-run on that stream: all 9 games run unbroken from 1-1-1 to their end.</li>"
+                 "<li>New: <b>a game's ending is always kept</b> — its last 30 seconds and up to 10 seconds after, stopping as soon as the lobby appears. The deciding fight and the <b>YOU WIN + rating</b> screen are no longer cut even when they fall in the opponent's turn.</li>"
+                 "<li>A disconnect / reconnect mid-game: the lobby is cut and the game stays one video.</li>"
+                 "<li>A stream analysed before this version is <b>analysed again from scratch</b> once (the old cache holds the misread days).</li>"
+                 "</ul>",
     "ver.4.4.d": "<ul>"
                  "<li>Fixed <b>fights chopped to pieces in competitive-timer games</b>. That timer keeps running in combat, so every enemy unit's move looked like the opponent's map turn and was cut — a battle came out as a string of short fragments. <b>Nothing inside a hero-vs-hero battle is cut</b> now; the opponent's map turns still are.</li>"
                  "<li>Fixed <b>per-game videos starting mid-game with everything before them gone</b>. A few seconds of the day counter misread as “Day 1 Week 1” split the game in two, and the first half, under 30 minutes, was dropped. A new game now has to read exactly <b>Day 1 Week 1 Month 1</b> and hold it for 10 seconds (or go straight on to Day 2).</li>"

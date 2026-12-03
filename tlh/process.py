@@ -8,6 +8,7 @@ import numpy as np
 
 from . import config as C
 from . import render as render_mod
+from . import daycount
 from . import insert as insert_mod
 from . import naming, qrcover, screens, segments as seg_mod
 from . import signal as signal_mod
@@ -42,7 +43,7 @@ def _signal_fingerprint(prescale=""):
     # prescale belongs in here even though a video's size never changes: a
     # cache written before the detector learned to scale holds numbers read at
     # the wrong stride, and nothing else in this tuple would notice.
-    return repr((signal_mod.COLUMNS, prescale,
+    return repr((signal_mod.COLUMNS, prescale, daycount.READER,
                  C.SR, C.CLK, C.UPPER_BAND, C.LOWER_BAND, C.NAME_L, C.NAME_R,
                  C.DAY, C.DIGIT_X, C.DIGIT_Y, C.GLYPH_H, C.GLYPH_W_MIN,
                  C.SPELL_L, C.SPELL_R, tuple(stamps)))
@@ -166,8 +167,10 @@ def process_video(video, out, workdir, workers=4, render_workers=3,
     map_t = screens.map_showing(video, both_frozen, workers, progress=log,
                                 prescale=prescale)
 
+    endings = timeline.endings(timeline.played_games(sig), dead_t, dur)
     segs, stats = seg_mod.build(t, widget, mine, theirs, dead_t, map_t, dur,
-                                battles=timeline.pvp_battles(sig))
+                                battles=timeline.pvp_battles(sig),
+                                keep=endings)
     kept = sum(b - a for a, b in segs)
     log(f"\n  segments {len(segs)}    kept {hms(kept)} ({100*kept/dur:.1f}%)    "
         f"removed {hms(dur - kept)}")
@@ -222,7 +225,8 @@ def process_video(video, out, workdir, workers=4, render_workers=3,
     if per_game:
         return _render_per_game(video, segs, sig, out, workdir, render_workers,
                                 keep_parts, started, stage, log, cover, fps,
-                                min_game, insert, frame)
+                                min_game, insert, frame,
+                                ends=[e for _s, e in endings])
     if insert:
         # run.py only passes it with --per-game; said anyway, so a run that
         # was expected to carry the clip does not quietly come out without.
@@ -246,7 +250,7 @@ def process_video(video, out, workdir, workers=4, render_workers=3,
 
 def _render_per_game(video, segs, sig, out, workdir, render_workers,
                      keep_parts, started, stage, log, cover=None, fps="30",
-                     min_game=0.0, insert=None, frame=None):
+                     min_game=0.0, insert=None, frame=None, ends=None):
     """One video per game, instead of one video for the whole stream.
 
     The games come from timeline.played_games, so a file called "(game 3)"
@@ -286,7 +290,12 @@ def _render_per_game(video, segs, sig, out, workdir, render_workers,
             f"none of these videos (use one video for the whole stream to keep it)")
 
     failed, made, short = [], [], []
-    for number, g_start, g_end, _runs in games:
+    for k, (number, g_start, g_end, _runs) in enumerate(games):
+        # Each video runs to the end of its game's closing stretch, not to the
+        # counter's last reading, or the result dialog kept by
+        # timeline.endings() would be clipped straight off again here.
+        if ends:
+            g_end = max(g_end, ends[k])
         span = g_end - g_start
         if min_game and span < min_game:
             # Said out loud with both numbers, because the threshold is a

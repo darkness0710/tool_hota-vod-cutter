@@ -251,6 +251,27 @@ def played_games(sig):
             for n, (start, end, g_runs) in enumerate(played, 1)]
 
 
+def endings(games, dead_t, dur):
+    """Each game's closing stretch, as (start, end) source seconds.
+
+    From END_LEAD before the counter's last reading -- the fight that decided
+    it, usually on the loser's turn, which the cut rule would otherwise remove
+    as the opponent's -- to END_HOLD after it, so the result dialog stays on
+    screen. Stopped early at the first lobby or menu screen, and never runs
+    into the next game.
+    """
+    out = []
+    for k, (_n, g_start, g_end, _runs) in enumerate(games):
+        stop = min(dur, g_end + C.END_HOLD)
+        if k + 1 < len(games):
+            stop = min(stop, games[k + 1][1])
+        lobby = [d for d in dead_t if g_end <= d < stop]
+        if lobby:
+            stop = min(lobby)
+        out.append((max(g_start, g_end - C.END_LEAD), max(g_end, stop)))
+    return out
+
+
 def build(sig, segments, inserts=()):
     """Chapter list [(output_seconds, label), ...] for the cut video.
 
